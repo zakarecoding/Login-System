@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: min(92%, 400px);
+            border-radius: 14px;
+            box-shadow: 0 5px 25px #0002;
+        }
+
+        h2 {
+            text-align: center;
+            color: #172554;
+            margin-bottom: 25px;
+        }
+
+        input:not([type="checkbox"]) {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: 2px solid #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Login System</h2>
+
+    <form id="loginForm">
+
+        <input type="hidden" name="action" value="login">
+
+        <input
+            type="text"
+            name="username"
+            id="username"
+            placeholder="Enter username"
+            required
+        >
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter password"
+            required
+        >
+
+        <label class="remember">
+            <input type="checkbox" name="remember" value="1">
+            Remember username
+        </label>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <div class="links">
+        Don't have an account?
+        <a href="register.html">Register</a>
+    </div>
+
+</div>
+
+<script>
+
+function getCookie(name) {
+    const item = document.cookie.split("; ")
+        .find(row => row.startsWith(name + "="));
+
+    return item
+        ? decodeURIComponent(item.substring(name.length + 1))
+        : "";
+}
+
+// Remember username
+const savedUsername = getCookie("remember_username");
+
+if (savedUsername) {
+    document.getElementById("username").value = savedUsername;
+    document.querySelector('[name="remember"]').checked = true;
+}
+
+// Session timeout message
+const params = new URLSearchParams(window.location.search);
+
+if (params.get("timeout") === "1") {
+    document.getElementById("message").textContent =
+        "Your session expired. Please login again.";
+}
+
+// Login
+document.getElementById("loginForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const message = document.getElementById("message");
+
+    try {
+
+        const response = await fetch("auth.php", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        message.textContent = result.message;
+
+        message.style.color =
+            result.status === "success" ? "green" : "red";
+
+        if (result.status === "success") {
+            window.location.href = result.redirect || "dashboard.php";
+        }
+
+    } catch (error) {
+
+        message.textContent = "Server error. Please try again.";
+        message.style.color = "red";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
