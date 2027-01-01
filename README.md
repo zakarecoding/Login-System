@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Login System Project
 
 ## Student Information
@@ -87,3 +88,7 @@ This project is a simple Login System developed using PHP and MySQL. It allows u
 ## Conclusion
 
 This project demonstrates a basic secure authentication system using PHP, MySQL, HTML, CSS, JavaScript, and AJAX.
+=======
+# Login-System
+A secure PHP and MySQL Login System with user authentication, admin dashboard, user dashboard, session management, and role-based access control
+>>>>>>> 0a39251c6def42d2a35a9e8137ba4ca125bafa8f
